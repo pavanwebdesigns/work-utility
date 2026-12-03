@@ -10,6 +10,7 @@ This folder is the **single source of truth** for the project: what the site is,
 | `PHASE-1B-UX-SPEC.md` | Tool UX and look-and-feel (tasks U1–U8) |
 | `CORE-CUT-SPEC.md` | Current work: shrink indexed footprint to a strong core |
 | `REPORT-2026-11-21.md` | Nov 2026 GSC/GA4 report that drove the core cut |
+| `REPORT-2026-12-03.md` | Dec 2026 post–core-cut report (CTR-1, GA events, indexing follow-ups) |
 
 **Roles:** Pavan = owner. Claude = architect (plans, specs, reviews). Cursor = developer (implements one task at a time from these specs).
 
@@ -62,6 +63,8 @@ Add a line whenever we decide something. Newest first.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-03 | GA4 tool events: `tool_start`, `tool_success`, `download`, `tool_error` with `tool_slug` via `sendGAEvent` (`lib/tool-analytics.ts`). Mark **`tool_success`** and **`download`** as key events in GA4 Admin. | Report 2026-12-03 — need real usage signal beyond pageviews (Word Compress is the only steady tool today). |
+| 2026-12-03 | CTR-1: retitle word-counter / pdf-unlock for query match; word-counter how-to + common limits; pdf-unlock India password section uses TODO(verify) only. | Page-1 word-counter queries get impressions but 0 clicks; pdf-unlock rising on "remove password from pdf". |
 | 2026-11-21 | Photo resizer supports min–max KB (quality then scale; warn, never pad). Exam presets live in `lib/exam-presets.ts` with source + verified date; unverified IBPS behind a flag. Server privacy chip says deleted-as-soon-as-done. | Part D.1–D.3 / exam hub start — official GATE 2027 specs, no invented IBPS until PDF-checked. |
 | 2026-11-21 | Core Cut shipped on `core-cut`: index only ~78 core URLs; duplicates 301/308; real lastmod via ignore-list; thin-page audit reports only (no filler). A9/A10 replaced. | Recover from site-level quality demotion (271→46 indexed) by shrinking the indexed footprint. |
 | 2026-11-21 | `content-dates.json` skips refactor-only SHAs listed in `scripts/content-dates-ignore.txt` (ToolShell batches, A1/A1b, CoreCut Step1/2, merges). | Robots-helper and ToolShell commits had stamped every tool lastmod as "today". |
@@ -82,8 +85,10 @@ Add a line whenever we decide something. Newest first.
 
 **Baseline (GSC, Jun 28 – Sep 27, 2026):** 31 clicks, 24,250 impressions, avg position ~66. Impressions dropped to ~15/day after Sep 23 (quality re-evaluation, not a technical outage). Best pages: `/blog/aadhaar-card-photo-size` (pos 9.4), word counter (8.4), percentage-of-marks guide (12.3).
 
-**Core cut (done):** `CORE-CUT-SPEC.md` — branch `core-cut` (PR open; owner merges)
-- [x] Step 0 bring A8 · [x] Step 1 central index registry · [x] Step 2 noindex · [x] Step 3 redirects · [x] Step 4 sitemap/listings · [x] Step 5 thin-page guard · [x] Step 6 verify + PR
+**Core cut (done):** `CORE-CUT-SPEC.md` — merged to `main` 21 Nov 2026.
+
+**CTR / analytics (in progress):** `REPORT-2026-12-03.md` — branch `ctr-1`
+- [x] Word-counter CTR copy · [x] PDF-unlock CTR + password TODOs · [x] GA4 tool events (`tool_success` + `download` → mark as key events in GA4)
 
 **Phase 1:** `PHASE-1-SEO-SPEC.md`
 - [x] A1–A8 · A9/A10 replaced by Core Cut · [ ] C quick wins · [ ] D small bugs

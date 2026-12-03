@@ -3,6 +3,12 @@
 import { useCallback, useRef, useState } from "react";
 import { Download, FileDown, ListOrdered, Loader2, Plus, Upload, UploadCloud, X } from "lucide-react";
 import { formatFileSize, mergePDFs } from "@/lib/pdf-merge";
+import {
+  trackToolDownload,
+  trackToolError,
+  trackToolStart,
+  trackToolSuccess,
+} from "@/lib/tool-analytics";
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
@@ -92,13 +98,16 @@ export default function PdfMergePage() {
     setIsProcessing(true);
     setError(null);
     resetResult();
+    trackToolStart("pdf-merge");
 
     try {
       const result = await mergePDFs(files);
       setMergedBlob(result.blob);
       setPageCount(result.pageCount);
       setOutputSize(result.blob.size);
+      trackToolSuccess("pdf-merge");
     } catch {
+      trackToolError("pdf-merge");
       setError("Merge failed. Please check your PDF files and try again.");
     } finally {
       setIsProcessing(false);
@@ -113,6 +122,7 @@ export default function PdfMergePage() {
     anchor.download = `merged_${Date.now()}.pdf`;
     anchor.click();
     URL.revokeObjectURL(url);
+    trackToolDownload("pdf-merge");
   };
 
   const handleMergeMore = () => {

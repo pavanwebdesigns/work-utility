@@ -16,6 +16,12 @@ import {
   A4_PDF_CROP_TARGET,
   shouldShowCropUI,
 } from "@/lib/image-crop";
+import {
+  trackToolDownload,
+  trackToolError,
+  trackToolStart,
+  trackToolSuccess,
+} from "@/lib/tool-analytics";
 
 const MAX_FILES = 10;
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -212,13 +218,16 @@ export default function ImageToPdfPage() {
 
     setIsProcessing(true);
     setError(null);
+    trackToolStart("image-to-pdf");
     resetResult();
 
     try {
       const blob = await convertImagesToPdf(entries.map((entry) => entry.file));
       setConvertedBlob(blob);
       setOutputSize(blob.size);
+      trackToolSuccess("image-to-pdf");
     } catch {
+      trackToolError("image-to-pdf");
       setError("PDF creation failed. Please try different images.");
     } finally {
       setIsProcessing(false);
@@ -234,6 +243,7 @@ export default function ImageToPdfPage() {
     anchor.download = `images_${Date.now()}.pdf`;
     anchor.click();
     URL.revokeObjectURL(url);
+    trackToolDownload("image-to-pdf");
   };
 
   const handleCreateAnother = () => {

@@ -10,6 +10,12 @@ import {
   ImageQuality,
 } from "@/lib/image-compress";
 import { getImageDimensionsFromFile } from "@/lib/image-crop";
+import {
+  trackToolDownload,
+  trackToolError,
+  trackToolStart,
+  trackToolSuccess,
+} from "@/lib/tool-analytics";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -205,6 +211,7 @@ export default function ImageCompressPage() {
     setIsProcessing(true);
     setError(null);
     resetResult();
+    trackToolStart("image-compress");
 
     try {
       const result = await compressImage(file, quality);
@@ -214,7 +221,9 @@ export default function ImageCompressPage() {
         if (current) URL.revokeObjectURL(current);
         return URL.createObjectURL(result);
       });
+      trackToolSuccess("image-compress");
     } catch {
+      trackToolError("image-compress");
       setError("Compression failed. Please try a different image.");
     } finally {
       setIsProcessing(false);
@@ -230,6 +239,7 @@ export default function ImageCompressPage() {
     anchor.download = `compressed_${file.name}`;
     anchor.click();
     URL.revokeObjectURL(url);
+    trackToolDownload("image-compress");
   };
 
   const handleCompressAnother = () => {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { buildOpenGraph, withRobots } from "@/lib/seo";
 
-const TITLE = "Word Count Checker — Free Online Word Counter | WorkUtilities";
+const TITLE = "Word Count Checker — Free Word Counter | WorkUtilities";
 const DESCRIPTION =
   "Check word count, characters, sentences and reading time instantly. Paste or type — free word count checker, no signup, works offline in your browser.";
 

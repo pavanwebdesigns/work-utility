@@ -7,6 +7,12 @@ import {
   convertHeicToPng,
   formatFileSize,
 } from "@/lib/heic-to-jpg";
+import {
+  trackToolDownload,
+  trackToolError,
+  trackToolStart,
+  trackToolSuccess,
+} from "@/lib/tool-analytics";
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 type OutputFormat = "jpeg" | "png";
@@ -153,6 +159,7 @@ export default function HeicToJpgPage() {
 
     setIsProcessing(true);
     setError(null);
+    trackToolStart("heic-to-jpg");
     resetResult();
 
     try {
@@ -164,7 +171,9 @@ export default function HeicToJpgPage() {
       setConvertedBlob(blob);
       setOutputSize(blob.size);
       setConvertedPreviewUrl(URL.createObjectURL(blob));
+      trackToolSuccess("heic-to-jpg");
     } catch {
+      trackToolError("heic-to-jpg");
       setError(
         "Conversion failed. Make sure the file is a valid HEIC photo from your iPhone.",
       );
@@ -184,6 +193,7 @@ export default function HeicToJpgPage() {
     anchor.download = `${baseName}.${ext}`;
     anchor.click();
     URL.revokeObjectURL(url);
+    trackToolDownload("heic-to-jpg");
   };
 
   const handleConvertAnother = () => {

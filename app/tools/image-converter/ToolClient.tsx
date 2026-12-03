@@ -13,6 +13,12 @@ import {
   type ImageFormat,
 } from "@/lib/image-converter";
 import { getImageDimensionsFromFile } from "@/lib/image-crop";
+import {
+  trackToolDownload,
+  trackToolError,
+  trackToolStart,
+  trackToolSuccess,
+} from "@/lib/tool-analytics";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -195,6 +201,7 @@ export default function ImageConverterPage() {
 
     setIsProcessing(true);
     setError(null);
+    trackToolStart("image-converter");
     resetResult();
 
     try {
@@ -202,7 +209,9 @@ export default function ImageConverterPage() {
       setConvertedBlob(blob);
       setOutputSize(blob.size);
       setConvertedPreviewUrl(URL.createObjectURL(blob));
+      trackToolSuccess("image-converter");
     } catch {
+      trackToolError("image-converter");
       setError("Conversion failed. Please try a different image.");
     } finally {
       setIsProcessing(false);
@@ -219,6 +228,7 @@ export default function ImageConverterPage() {
     anchor.download = `${baseName}.${ext}`;
     anchor.click();
     URL.revokeObjectURL(url);
+    trackToolDownload("image-converter");
   };
 
   const selectedHint =

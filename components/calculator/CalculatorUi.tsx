@@ -1,4 +1,8 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, type ReactNode } from "react";
+import { useToolSlug } from "@/components/tool-shell/ToolSlugProvider";
+import { trackToolSuccessOnce } from "@/lib/tool-analytics";
 
 const inputClassName =
   "w-full rounded-xl border border-surface-border bg-surface-card px-4 py-3 text-sm text-content-primary outline-none transition-colors focus:border-brand-blue [color-scheme:dark]";
@@ -92,6 +96,14 @@ export function ResultCard({
   value: string;
   highlight?: boolean;
 }) {
+  const toolSlug = useToolSlug();
+
+  useEffect(() => {
+    if (toolSlug && value.trim()) {
+      trackToolSuccessOnce(toolSlug);
+    }
+  }, [toolSlug, value]);
+
   return (
     <div
       className={`rounded-xl border p-4 text-center sm:p-5 ${
