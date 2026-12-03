@@ -5,8 +5,8 @@ export default function Page() {
   return (
     <ToolShell
       slug="word-counter"
-      h1={"Word Counter Online — Free & Instant"}
-      subtitle={"Count words, characters, sentences, reading time, keyword density, and social media limits as you type. Private, fast, and free."}
+      h1={"Word Count Checker — Free Online Word Counter"}
+      subtitle={"Check word count, characters, sentences and reading time as you type. Free word count checker — no signup, private in your browser."}
     >
       <ToolClient />
     </ToolShell>
