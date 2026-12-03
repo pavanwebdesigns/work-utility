@@ -10,7 +10,11 @@ import {
   UploadCloud,
   X,
 } from "lucide-react";
-import { convertToWord, formatFileSize } from "@/lib/pdf-api";
+import {
+  convertToWord,
+  formatFileSize,
+  type PdfToWordMode,
+} from "@/lib/pdf-api";
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
@@ -42,10 +46,12 @@ function isPdfFile(file: File) {
 export default function PdfToWordPage() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
+  const [mode, setMode] = useState<PdfToWordMode>("layout");
   const [isProcessing, setIsProcessing] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [conversionNote, setConversionNote] = useState<string | null>(null);
 
   const handleFile = useCallback((selected: File) => {
     if (!isPdfFile(selected)) {
@@ -60,12 +66,14 @@ export default function PdfToWordPage() {
     setFile(selected);
     setSuccess(false);
     setError(null);
+    setConversionNote(null);
   }, []);
 
   const handleClear = () => {
     setFile(null);
     setSuccess(false);
     setError(null);
+    setConversionNote(null);
     if (inputRef.current) inputRef.current.value = "";
   };
 
@@ -75,10 +83,22 @@ export default function PdfToWordPage() {
     setIsProcessing(true);
     setSuccess(false);
     setError(null);
+    setConversionNote(null);
 
     try {
-      await convertToWord(file);
+      const result = await convertToWord(file, mode);
       setSuccess(true);
+      if (result.scanned) {
+        setConversionNote(
+          "This looks like a scanned PDF. Text can't be edited without OCR — images are kept."
+        );
+      } else if (result.method === "fallback" || result.method === "text") {
+        setConversionNote(
+          result.method === "text"
+            ? null
+            : "Complex layout — converted as plain text."
+        );
+      }
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Conversion failed. Please try again."
@@ -165,6 +185,46 @@ export default function PdfToWordPage() {
                     </button>
                   </div>
 
+                  <div>
+                    <p className="mb-2 text-sm font-medium text-content-primary">
+                      Conversion mode
+                    </p>
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setMode("layout")}
+                        className={`rounded-xl border px-3 py-3 text-left transition-colors ${
+                          mode === "layout"
+                            ? "border-brand-blue bg-brand-blue/10 text-brand-blue"
+                            : "border-surface-border bg-surface-card text-content-secondary hover:border-brand-blue/40"
+                        }`}
+                      >
+                        <span className="block text-sm font-semibold">
+                          Keep layout (recommended)
+                        </span>
+                        <span className="mt-1 block text-xs opacity-80">
+                          Closest visual match
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMode("text")}
+                        className={`rounded-xl border px-3 py-3 text-left transition-colors ${
+                          mode === "text"
+                            ? "border-brand-blue bg-brand-blue/10 text-brand-blue"
+                            : "border-surface-border bg-surface-card text-content-secondary hover:border-brand-blue/40"
+                        }`}
+                      >
+                        <span className="block text-sm font-semibold">
+                          Editable text only
+                        </span>
+                        <span className="mt-1 block text-xs opacity-80">
+                          Plain paragraphs
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+
                   <p className="text-center text-xs text-content-muted">
                     Large files may take longer
                   </p>
@@ -188,8 +248,15 @@ export default function PdfToWordPage() {
               )}
 
               {success && (
-                <div className="rounded-xl border border-tool-convert/30 bg-tool-convert/5 px-4 py-3 text-center text-sm text-tool-convert">
-                  ✅ Conversion complete! Downloading...
+                <div className="space-y-3">
+                  <div className="rounded-xl border border-tool-convert/30 bg-tool-convert/5 px-4 py-3 text-center text-sm text-tool-convert">
+                    ✅ Conversion complete! Downloading...
+                  </div>
+                  {conversionNote && (
+                    <div className="rounded-xl border border-brand-blue/30 bg-brand-blue/5 px-4 py-3 text-center text-sm text-content-secondary">
+                      {conversionNote}
+                    </div>
+                  )}
                 </div>
               )}
 

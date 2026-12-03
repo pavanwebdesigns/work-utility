@@ -13,6 +13,7 @@ import {
 import {
   calcSavingsPercent,
   compressPDF,
+  downloadBlob,
   formatFileSize,
 } from "@/lib/pdf-api";
 
@@ -62,6 +63,9 @@ export default function PdfCompressPage() {
     originalSize: number;
     compressedSize: number;
     alreadyOptimized: boolean;
+    presetLabel: string;
+    blob: Blob;
+    downloadName: string;
   } | null>(null);
 
   const handleFile = useCallback((selected: File) => {
@@ -104,6 +108,11 @@ export default function PdfCompressPage() {
     } finally {
       setIsProcessing(false);
     }
+  };
+
+  const handleDownloadAnyway = () => {
+    if (!result) return;
+    downloadBlob(result.blob, result.downloadName, "pdf-compress");
   };
 
   const savingsPercent = result
@@ -238,54 +247,65 @@ export default function PdfCompressPage() {
 
               {result && (
                 <div className="space-y-4">
-                  <div className="rounded-xl border border-tool-convert/30 bg-tool-convert/5 p-4">
-                    <p className="text-center text-sm font-medium text-tool-convert">
-                      {result.alreadyOptimized
-                        ? "✅ Already optimized"
-                        : "✅ Compression complete!"}
-                    </p>
-                    <div className="mt-3 space-y-1 text-center text-sm text-content-secondary">
-                      <p>
-                        Original:{" "}
-                        <span className="font-medium text-content-primary">
-                          {formatFileSize(result.originalSize)}
-                        </span>
+                  {result.alreadyOptimized ? (
+                    <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
+                      <p className="text-center text-sm font-medium text-amber-700">
+                        Already well optimized
                       </p>
-                      <p>
-                        {result.alreadyOptimized ? "Output" : "Compressed"}:{" "}
-                        <span className="font-medium text-content-primary">
-                          {formatFileSize(result.compressedSize)}
-                        </span>
+                      <p className="mt-3 text-center text-sm leading-relaxed text-content-secondary">
+                        Your PDF is already well optimized — compressing further
+                        would reduce quality without saving space.
                       </p>
-                      {!result.alreadyOptimized && (
+                      <button
+                        type="button"
+                        onClick={handleDownloadAnyway}
+                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-tool-pdf bg-surface-card px-4 py-3 text-sm font-semibold text-tool-pdf transition-colors hover:bg-tool-pdf/5"
+                      >
+                        <Download className="h-4 w-4" />
+                        Download anyway
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-tool-convert/30 bg-tool-convert/5 p-4">
+                      <p className="text-center text-sm font-medium text-tool-convert">
+                        ✅ Compression complete!
+                      </p>
+                      <p className="mt-2 text-center text-sm text-content-secondary">
+                        Compressed with {result.presetLabel} settings
+                      </p>
+                      <div className="mt-3 space-y-1 text-center text-sm text-content-secondary">
+                        <p>
+                          Original:{" "}
+                          <span className="font-medium text-content-primary">
+                            {formatFileSize(result.originalSize)}
+                          </span>
+                        </p>
+                        <p>
+                          Compressed:{" "}
+                          <span className="font-medium text-content-primary">
+                            {formatFileSize(result.compressedSize)}
+                          </span>
+                        </p>
                         <p>
                           You saved:{" "}
                           <span className="font-medium text-tool-convert">
                             {savingsPercent}%
                           </span>
                         </p>
-                      )}
+                      </div>
                     </div>
-                    {result.alreadyOptimized && (
-                      <p className="mt-3 text-center text-sm text-content-secondary">
-                        This PDF is already as small as Ghostscript can make it
-                        at this setting. We returned your original file.
-                      </p>
-                    )}
-                  </div>
+                  )}
 
                   {!result.alreadyOptimized &&
                     savingsPercent > 85 &&
-                    preset === "strong" && (
+                    result.presetLabel === "Strong" && (
                     <div className="rounded-xl border border-brand-blue/30 bg-brand-blue/5 px-4 py-3 text-sm leading-relaxed text-content-secondary">
                       <p className="font-medium text-brand-blue">
-                        💡 This is a scanned document.
+                        💡 Strong compression applied.
                       </p>
                       <p className="mt-2">
-                        Scanned PDFs compress more aggressively than text PDFs.
-                        The compressed file is readable but may have reduced
-                        image quality. For official use, try Light or
-                        Recommended.
+                        Image-heavy PDFs compress more aggressively. Please open
+                        the downloaded file to check readability.
                       </p>
                     </div>
                   )}
@@ -300,14 +320,6 @@ export default function PdfCompressPage() {
                         Please open the downloaded file to verify readability
                         before using for official submissions.
                       </p>
-                    </div>
-                  )}
-
-                  {!result.alreadyOptimized &&
-                    savingsPercent >= 20 &&
-                    savingsPercent <= 60 && (
-                    <div className="rounded-xl border border-tool-convert/30 bg-tool-convert/5 px-4 py-3 text-center text-sm text-tool-convert">
-                      ✅ Good compression achieved while maintaining quality.
                     </div>
                   )}
                 </div>

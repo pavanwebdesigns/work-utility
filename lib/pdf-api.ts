@@ -97,12 +97,18 @@ export function downloadBlob(
   }
 }
 
-export async function convertToWord(file: File): Promise<void> {
+export type PdfToWordMode = "layout" | "text";
+
+export async function convertToWord(
+  file: File,
+  mode: PdfToWordMode = "layout"
+): Promise<{ method: string; scanned: boolean }> {
   const toolSlug = "pdf-to-word";
   trackToolStart(toolSlug);
   try {
     const formData = new FormData();
     formData.append("file", file);
+    formData.append("mode", mode);
 
     const response = await fetch(`${getPdfApiBaseUrl()}/to-word`, {
       method: "POST",
@@ -115,9 +121,12 @@ export async function convertToWord(file: File): Promise<void> {
       );
     }
 
+    const method = response.headers.get("X-Conversion-Method") || "pdf2docx";
+    const scanned = response.headers.get("X-Scanned-Pdf") === "1";
     const blob = await response.blob();
     trackToolSuccess(toolSlug);
     downloadBlob(blob, replacePdfExtension(file.name, ".docx"), toolSlug);
+    return { method, scanned };
   } catch (error) {
     trackToolError(toolSlug);
     throw error;
@@ -185,6 +194,12 @@ export async function unlockPDF(file: File, password: string): Promise<void> {
   }
 }
 
+function compressPresetLabel(preset: string | null): string {
+  if (preset === "/ebook") return "Recommended";
+  if (preset === "/screen" || preset === "/screen-extra") return "Strong";
+  return "Light";
+}
+
 export async function compressPDF(
   file: File,
   quality: number
@@ -192,6 +207,10 @@ export async function compressPDF(
   originalSize: number;
   compressedSize: number;
   alreadyOptimized: boolean;
+  presetUsed: string;
+  presetLabel: string;
+  blob: Blob;
+  downloadName: string;
 }> {
   const toolSlug = "pdf-compress";
   trackToolStart(toolSlug);
@@ -221,16 +240,28 @@ export async function compressPDF(
     );
     const alreadyOptimized =
       response.headers.get("X-Already-Optimized") === "1";
+    const presetUsed =
+      response.headers.get("X-Compress-Preset-Used") || "/ebook";
+    const presetLabel = compressPresetLabel(presetUsed);
+    const downloadName = replacePdfExtension(file.name, "_compressed.pdf");
 
     const blob = await response.blob();
     trackToolSuccess(toolSlug);
-    downloadBlob(
-      blob,
-      replacePdfExtension(file.name, "_compressed.pdf"),
-      toolSlug
-    );
 
-    return { originalSize, compressedSize, alreadyOptimized };
+    // Do not auto-download when already optimized — UI offers "Download anyway"
+    if (!alreadyOptimized) {
+      downloadBlob(blob, downloadName, toolSlug);
+    }
+
+    return {
+      originalSize,
+      compressedSize,
+      alreadyOptimized,
+      presetUsed,
+      presetLabel,
+      blob,
+      downloadName,
+    };
   } catch (error) {
     trackToolError(toolSlug);
     throw error;

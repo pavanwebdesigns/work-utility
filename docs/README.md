@@ -63,6 +63,7 @@ Add a line whenever we decide something. Newest first.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-03 | PDF→Word always keeps pdf2docx when it succeeds; optional `mode=layout\|text`; scanned PDFs flagged (`X-Scanned-Pdf`). Compress escalates presets for ≥10% savings; `X-Compress-Preset-Used`; no auto-download when already optimized. | Overlap heuristic forced plain-text DOCX; Light often did nothing on scans. |
 | 2026-12-03 | PDF compress uses Ghostscript (`/printer` `/ebook` `/screen`); never return larger than input (`X-Already-Optimized`); accept `.PDF` by magic/%PDF; encrypted → unlock message; no tracebacks in HTTP errors; RFC 5987 `filename*`. | Raster compress made text unselectable and often enlarged files; preview/case bugs. |
 | 2026-12-03 | GA4 tool events: `tool_start`, `tool_success`, `download`, `tool_error` with `tool_slug` via `sendGAEvent` (`lib/tool-analytics.ts`). Mark **`tool_success`** and **`download`** as key events in GA4 Admin. | Report 2026-12-03 — need real usage signal beyond pageviews (Word Compress is the only steady tool today). |
 | 2026-12-03 | pdf-unlock “Common PDF passwords in India”: e-Aadhaar (UIDAI) + AIS/TIS (Income Tax) formats filled from official sources; banks = check email/SMS only (no per-bank list). Verified Dec 2026. | Owner-supplied verified formats replace TODO(verify) placeholders. |
@@ -92,7 +93,7 @@ Add a line whenever we decide something. Newest first.
 **CTR / analytics:** `REPORT-2026-12-03.md` — branch `ctr-1` (merged into `pdf-fix-1`)
 - [x] Word-counter CTR copy · [x] PDF-unlock CTR + password formats · [x] GA4 tool events (`tool_success` + `download` → mark as key events in GA4)
 
-**PDF fix (in progress):** branch `pdf-fix-1` — Ghostscript compress, friendly errors, `.PDF` accept, RFC 5987 downloads
+**PDF fix:** `pdf-fix-1` (GS compress) · `pdf-fix-2` — pdf2docx always, layout/text mode, compress escalation + already-optimized UX
 
 **Phase 1:** `PHASE-1-SEO-SPEC.md`
 - [x] A1–A8 · A9/A10 replaced by Core Cut · [ ] C quick wins · [ ] D small bugs
