@@ -204,13 +204,6 @@ export default function PdfUnlockPage() {
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-surface-border bg-surface-card px-4 py-3 text-xs leading-relaxed text-content-secondary">
-                    <p className="font-medium text-content-primary">💡 Common bank PDF passwords</p>
-                    <p className="mt-2">SBI: Date of birth (DDMMYYYY)</p>
-                    <p>HDFC: DOB + last 4 digits of account</p>
-                    <p>ICICI: DOB (DDMMYYYY)</p>
-                  </div>
-
                   <button
                     type="button"
                     onClick={handleUnlock}
@@ -242,6 +235,28 @@ export default function PdfUnlockPage() {
               )}
             </div>
           </div>
+
+          <section className="mx-auto mt-16 max-w-2xl rounded-xl border border-surface-border bg-surface-card p-5 sm:p-6">
+            <h2 className="text-lg font-semibold text-content-primary">
+              Common PDF passwords in India
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-content-secondary">
+              Many Indian documents ship password-protected. You still need the
+              correct password — this tool only removes protection after you enter
+              it. Formats below are placeholders until verified against official
+              sources.
+            </p>
+            <ul className="mt-4 space-y-3 text-sm text-content-secondary">
+              <li>
+                <span className="font-medium text-content-primary">e-Aadhaar PDF:</span>{" "}
+                TODO(verify) — official password format (do not invent)
+              </li>
+              <li>
+                <span className="font-medium text-content-primary">Bank statement PDFs:</span>{" "}
+                TODO(verify) — per-bank password format (do not invent)
+              </li>
+            </ul>
+          </section>
 
           <div className="mt-16">
             <h2 className="mb-6 text-center text-lg font-semibold text-content-primary">

@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import { buildOpenGraph, withRobots } from "@/lib/seo";
 
+const TITLE = "Remove Password from PDF — Free Online | WorkUtilities";
+const DESCRIPTION =
+  "Remove the password from a PDF you can open. Enter the password once, download an unlocked copy. Processed on our server and deleted as soon as it's done.";
+
 export const metadata: Metadata = withRobots("https://workutilities.com/tools/pdf-unlock", {
   title: {
-    absolute: "Remove PDF Password Free Online | WorkUtilities",
+    absolute: TITLE,
   },
-  description:
-    "Remove password from protected PDF files free online. Unlock a PDF when you know the password. Processed securely over HTTPS and deleted after. No signup.",
+  description: DESCRIPTION,
   openGraph: buildOpenGraph({
-    title: "Remove PDF Password Free Online",
-    description:
-      "Unlock password-protected PDFs. Processed securely and deleted after conversion.",
+    title: TITLE,
+    description: DESCRIPTION,
     url: "https://workutilities.com/tools/pdf-unlock",
     type: "website",
   }),
