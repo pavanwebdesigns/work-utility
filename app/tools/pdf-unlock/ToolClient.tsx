@@ -241,21 +241,60 @@ export default function PdfUnlockPage() {
               Common PDF passwords in India
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-content-secondary">
-              Many Indian documents ship password-protected. You still need the
-              correct password — this tool only removes protection after you enter
-              it. Formats below are placeholders until verified against official
-              sources.
+              Many Indian documents ship password-protected. Common formats
+              (verified from official sources) are below.
             </p>
-            <ul className="mt-4 space-y-3 text-sm text-content-secondary">
+            <ul className="mt-4 space-y-4 text-sm leading-relaxed text-content-secondary">
               <li>
-                <span className="font-medium text-content-primary">e-Aadhaar PDF:</span>{" "}
-                TODO(verify) — official password format (do not invent)
+                <span className="font-medium text-content-primary">
+                  e-Aadhaar PDF (UIDAI):
+                </span>{" "}
+                first 4 letters of your name in CAPITAL letters + your year of
+                birth (YYYY). Examples from UIDAI: SURESH KUMAR, born 1990 →
+                SURE1990 · SAI KUMAR → SAIK1990 · P. KUMAR → P.KU1990 · RIA →
+                RIA1990 (shorter names use all letters). Source:{" "}
+                <a
+                  href="https://uidai.gov.in/283-faqs/aadhaar-online-services/e-aadhaar/1891-what-is-the-password-of-e-aadhaar.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-brand-blue hover:underline"
+                >
+                  UIDAI e-Aadhaar password FAQ
+                </a>
+                .
               </li>
               <li>
-                <span className="font-medium text-content-primary">Bank statement PDFs:</span>{" "}
-                TODO(verify) — per-bank password format (do not invent)
+                <span className="font-medium text-content-primary">
+                  Income Tax AIS / TIS PDF (individuals):
+                </span>{" "}
+                your PAN in lowercase + date of birth as DDMMYYYY, no spaces.
+                Example: PAN AAAAA1234A, born 21 Jan 1991 → aaaaa1234a21011991.
+                Source:{" "}
+                <a
+                  href="https://www.incometaxindia.gov.in/w/steps-to-access-ais-information-online"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-brand-blue hover:underline"
+                >
+                  Income Tax steps to access AIS
+                </a>
+                .
+              </li>
+              <li>
+                <span className="font-medium text-content-primary">
+                  Bank, credit card and other statements:
+                </span>{" "}
+                each bank sets its own format (often a mix of letters from your
+                name, your date of birth, or digits of your account, card or
+                mobile number), and formats change. Check the email or SMS the
+                statement came with, or your bank&apos;s website.
               </li>
             </ul>
+            <p className="mt-4 text-sm leading-relaxed text-content-secondary">
+              This tool only removes a password you already know — it cannot
+              crack or recover a forgotten password.
+            </p>
+            <p className="mt-3 text-xs text-content-muted">Verified Dec 2026</p>
           </section>
 
           <div className="mt-16">
