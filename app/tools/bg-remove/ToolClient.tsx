@@ -18,6 +18,11 @@ import {
   validateBgRemoveFile,
 } from "@/lib/bg-remove";
 import { removeSolidBackground } from "@/lib/bg-remove-solid";
+import {
+  trackToolError,
+  trackToolStart,
+  trackToolSuccess,
+} from "@/lib/tool-analytics";
 
 type BgRemoveMode = "ai" | "solid";
 
@@ -114,6 +119,7 @@ export default function BgRemovePage() {
           ? "Removing background..."
           : "Removing solid background..."
       );
+      trackToolStart("bg-remove");
 
       const task =
         activeMode === "ai"
@@ -135,8 +141,10 @@ export default function BgRemovePage() {
           setResultBlob(blob);
           setResultPreviewUrl(URL.createObjectURL(blob));
           setProgress(100);
+          trackToolSuccess("bg-remove");
         })
         .catch((err) => {
+          trackToolError("bg-remove");
           setError(
             err instanceof Error
               ? err.message
@@ -189,7 +197,7 @@ export default function BgRemovePage() {
 
   const handleDownload = () => {
     if (!resultBlob || !file) return;
-    downloadBlob(resultBlob, getBgRemoveDownloadName(file.name));
+    downloadBlob(resultBlob, getBgRemoveDownloadName(file.name), "bg-remove");
   };
 
   const handleModeChange = (nextMode: BgRemoveMode) => {

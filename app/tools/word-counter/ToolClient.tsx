@@ -221,33 +221,94 @@ export default function WordCounterPage() {
             </div>
           </div>
 
-          <div className="mt-16">
-            <h2 className="mb-6 text-center text-lg font-semibold text-content-primary">
-              How It Works
-            </h2>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              {howItWorksSteps.map((step) => (
-                <div
-                  key={step.title}
-                  className="rounded-xl border border-surface-border bg-surface-card p-5"
-                >
-                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-brand-blue/10">
-                    <step.icon
-                      className="h-5 w-5 text-brand-blue"
-                      strokeWidth={1.75}
-                    />
+          <div className="mt-16 space-y-12">
+            <section>
+              <h2 className="mb-4 text-lg font-semibold text-content-primary">
+                How to check word count
+              </h2>
+              <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-content-secondary sm:text-base">
+                <li>Open this free word count checker in your browser.</li>
+                <li>Paste your draft from Word, Google Docs, Notes, or email — or type directly in the box.</li>
+                <li>Read the live word count, character counts (with and without spaces), and sentence count.</li>
+                <li>Check reading time and speaking time if you are preparing a talk or video script.</li>
+                <li>Compare against common limits below (tweet, Instagram, meta description, essay lengths).</li>
+              </ol>
+            </section>
+
+            <section>
+              <h2 className="mb-4 text-lg font-semibold text-content-primary">
+                Common word and character limits
+              </h2>
+              <p className="mb-4 text-sm text-content-secondary">
+                Useful reference targets for everyday writing. These are platform
+                or assignment conventions — not exam rules.
+              </p>
+              <div className="overflow-x-auto rounded-xl border border-surface-border">
+                <table className="w-full min-w-[420px] text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-surface-border bg-surface-elevated text-content-muted">
+                      <th className="px-4 py-3 font-medium">Use</th>
+                      <th className="px-4 py-3 font-medium">Typical limit</th>
+                    </tr>
+                  </thead>
+                  <tbody className="text-content-secondary">
+                    <tr className="border-b border-surface-border/60">
+                      <td className="px-4 py-3 text-content-primary">Tweet / X post</td>
+                      <td className="px-4 py-3">280 characters</td>
+                    </tr>
+                    <tr className="border-b border-surface-border/60">
+                      <td className="px-4 py-3 text-content-primary">Instagram caption</td>
+                      <td className="px-4 py-3">2,200 characters</td>
+                    </tr>
+                    <tr className="border-b border-surface-border/60">
+                      <td className="px-4 py-3 text-content-primary">Meta description (SEO)</td>
+                      <td className="px-4 py-3">~155 characters</td>
+                    </tr>
+                    <tr className="border-b border-surface-border/60">
+                      <td className="px-4 py-3 text-content-primary">Short essay / answer</td>
+                      <td className="px-4 py-3">~250 words</td>
+                    </tr>
+                    <tr className="border-b border-surface-border/60">
+                      <td className="px-4 py-3 text-content-primary">Medium essay</td>
+                      <td className="px-4 py-3">~500 words</td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-3 text-content-primary">Long essay / article draft</td>
+                      <td className="px-4 py-3">~1,000 words</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <div>
+              <h2 className="mb-6 text-center text-lg font-semibold text-content-primary">
+                How It Works
+              </h2>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                {howItWorksSteps.map((step) => (
+                  <div
+                    key={step.title}
+                    className="rounded-xl border border-surface-border bg-surface-card p-5"
+                  >
+                    <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-brand-blue/10">
+                      <step.icon
+                        className="h-5 w-5 text-brand-blue"
+                        strokeWidth={1.75}
+                      />
+                    </div>
+                    <p className="text-2xl font-bold text-content-muted/40">
+                      {step.step}
+                    </p>
+                    <p className="mt-1 font-semibold text-content-primary">
+                      {step.title}
+                    </p>
+                    <p className="mt-1 text-sm text-content-secondary">
+                      {step.description}
+                    </p>
                   </div>
-                  <p className="text-2xl font-bold text-content-muted/40">
-                    {step.step}
-                  </p>
-                  <p className="mt-1 font-semibold text-content-primary">
-                    {step.title}
-                  </p>
-                  <p className="mt-1 text-sm text-content-secondary">
-                    {step.description}
-                  </p>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
     </>

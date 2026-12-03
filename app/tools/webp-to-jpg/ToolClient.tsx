@@ -7,6 +7,12 @@ import {
   formatFileSize,
   type OutputFormat,
 } from "@/lib/webp-to-jpg";
+import {
+  trackToolDownload,
+  trackToolError,
+  trackToolStart,
+  trackToolSuccess,
+} from "@/lib/tool-analytics";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -139,6 +145,7 @@ export default function WebpToJpgPage() {
 
     setIsProcessing(true);
     setError(null);
+    trackToolStart("webp-to-jpg");
     resetResult();
 
     try {
@@ -146,7 +153,9 @@ export default function WebpToJpgPage() {
       setConvertedBlob(blob);
       setOutputSize(blob.size);
       setConvertedPreviewUrl(URL.createObjectURL(blob));
+      trackToolSuccess("webp-to-jpg");
     } catch {
+      trackToolError("webp-to-jpg");
       setError("Conversion failed. Please try a different WebP file.");
     } finally {
       setIsProcessing(false);
@@ -164,6 +173,7 @@ export default function WebpToJpgPage() {
     anchor.download = `${baseName}.${ext}`;
     anchor.click();
     URL.revokeObjectURL(url);
+    trackToolDownload("webp-to-jpg");
   };
 
   const handleConvertAnother = () => {

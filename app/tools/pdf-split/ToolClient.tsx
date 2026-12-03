@@ -10,6 +10,12 @@ import {
   splitPDF,
   type SplitResult,
 } from "@/lib/pdf-split";
+import {
+  trackToolDownload,
+  trackToolError,
+  trackToolStart,
+  trackToolSuccess,
+} from "@/lib/tool-analytics";
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
@@ -95,6 +101,7 @@ export default function PdfSplitPage() {
     setIsProcessing(true);
     setError(null);
     resetResult();
+    trackToolStart("pdf-split");
 
     try {
       const pages =
@@ -108,7 +115,9 @@ export default function PdfSplitPage() {
 
       const results = await splitPDF(file, pages);
       setSplitResults(results);
+      trackToolSuccess("pdf-split");
     } catch {
+      trackToolError("pdf-split");
       setError("Split failed. Please try again.");
     } finally {
       setIsProcessing(false);
@@ -122,6 +131,7 @@ export default function PdfSplitPage() {
     anchor.download = result.filename;
     anchor.click();
     URL.revokeObjectURL(url);
+    trackToolDownload("pdf-split");
   };
 
   const downloadAllZip = async () => {
@@ -136,6 +146,7 @@ export default function PdfSplitPage() {
     anchor.download = `split_${Date.now()}.zip`;
     anchor.click();
     URL.revokeObjectURL(url);
+    trackToolDownload("pdf-split");
   };
 
   return (

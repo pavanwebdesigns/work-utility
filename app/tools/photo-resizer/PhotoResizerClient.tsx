@@ -18,6 +18,12 @@ import {
   type KbLimitStatus,
   type PhotoPreset,
 } from "@/lib/photo-resize";
+import {
+  trackToolDownload,
+  trackToolError,
+  trackToolStart,
+  trackToolSuccess,
+} from "@/lib/tool-analytics";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -304,6 +310,7 @@ export function PhotoResizerClient() {
     setIsProcessing(true);
     setError(null);
     resetResult();
+    trackToolStart("photo-resizer");
 
     try {
       const targetMaxKb = usesKbRange ? maxKb : undefined;
@@ -325,10 +332,12 @@ export function PhotoResizerClient() {
         if (current) URL.revokeObjectURL(current);
         return URL.createObjectURL(result.blob);
       });
+      trackToolSuccess("photo-resizer");
       if (result.status.warning && !result.status.withinLimits) {
         setError(result.status.warning);
       }
     } catch {
+      trackToolError("photo-resizer");
       setError("Resize failed. Please try a different image.");
     } finally {
       setIsProcessing(false);
@@ -346,6 +355,7 @@ export function PhotoResizerClient() {
     anchor.download = `${selectedSize}_${baseName}.${extension}`;
     anchor.click();
     URL.revokeObjectURL(url);
+    trackToolDownload("photo-resizer");
   };
 
   const handleResizeAnother = () => {

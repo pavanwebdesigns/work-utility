@@ -3,6 +3,12 @@
 import { useCallback, useRef, useState } from "react";
 import { Download, Loader2, RefreshCw, Upload, UploadCloud, X } from "lucide-react";
 import { convertWordToPdf, formatFileSize } from "@/lib/word-to-pdf";
+import {
+  trackToolDownload,
+  trackToolError,
+  trackToolStart,
+  trackToolSuccess,
+} from "@/lib/tool-analytics";
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 
@@ -103,13 +109,16 @@ export default function WordToPdfPage() {
 
     setIsProcessing(true);
     setError(null);
+    trackToolStart("word-to-pdf");
     resetResult();
 
     try {
       const blob = await convertWordToPdf(file);
       setConvertedBlob(blob);
       setOutputSize(blob.size);
+      trackToolSuccess("word-to-pdf");
     } catch {
+      trackToolError("word-to-pdf");
       setError("Conversion failed. Please try a different Word file.");
     } finally {
       setIsProcessing(false);
@@ -126,6 +135,7 @@ export default function WordToPdfPage() {
     anchor.download = `${baseName}.pdf`;
     anchor.click();
     URL.revokeObjectURL(url);
+    trackToolDownload("word-to-pdf");
   };
 
   const handleConvertAnother = () => {

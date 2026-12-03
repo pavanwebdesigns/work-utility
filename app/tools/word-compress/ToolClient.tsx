@@ -12,6 +12,12 @@ import {
 } from "lucide-react";
 import type { OfficeCompressLevel, OfficeCompressResult } from "@/lib/office-compress";
 import {
+  trackToolDownload,
+  trackToolError,
+  trackToolStart,
+  trackToolSuccess,
+} from "@/lib/tool-analytics";
+import {
   friendlyCompressError,
   runWordCompress,
 } from "./run-compress";
@@ -125,6 +131,7 @@ export default function WordCompressPage() {
     setError(null);
     setResult(null);
     setProgress("Reading document");
+    trackToolStart("word-compress");
 
     try {
       const buffer = await file.arrayBuffer();
@@ -135,8 +142,10 @@ export default function WordCompressPage() {
       );
       setResult(compressed);
       setProgress(null);
+      trackToolSuccess("word-compress");
     } catch (caught) {
       setProgress(null);
+      trackToolError("word-compress");
       setError(friendlyCompressError(caught) ?? "Couldn't compress this document. Please try a different file.");
     } finally {
       busyRef.current = false;
@@ -152,6 +161,7 @@ export default function WordCompressPage() {
     anchor.download = compressedDownloadName(file.name);
     anchor.click();
     URL.revokeObjectURL(url);
+    trackToolDownload("word-compress");
   };
 
   const optimizedCount = result?.images.filter((image) => image.action !== "skipped").length ?? 0;

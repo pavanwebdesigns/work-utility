@@ -5,8 +5,8 @@ export default function Page() {
   return (
     <ToolShell
       slug="pdf-unlock"
-      h1={"Remove PDF Password"}
-      subtitle={"Unlock password-protected PDFs when you know the password."}
+      h1={"Remove Password from PDF"}
+      subtitle={"Unlock a PDF you can already open — enter the password once and download a copy without protection."}
     >
       <ToolClient />
     </ToolShell>

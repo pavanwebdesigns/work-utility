@@ -5,6 +5,7 @@ import { FavoriteButton } from "@/components/FavoriteButton";
 import { RelatedTools } from "@/components/RelatedTools";
 import { ToolFeedback } from "@/components/ToolFeedback";
 import { ToolSeoContent } from "@/components/ToolSeoContent";
+import { ToolSlugProvider } from "@/components/tool-shell/ToolSlugProvider";
 import { getToolGuideLink } from "@/lib/tool-guide-links";
 import {
   getMenuCategoryForSlug,
@@ -149,8 +150,10 @@ export function ToolShell({
             }
           >
             <div className={aside ? "min-w-0 lg:col-span-7" : "min-w-0"}>
-              {children}
-              {result}
+              <ToolSlugProvider slug={slug}>
+                {children}
+                {result}
+              </ToolSlugProvider>
             </div>
             {aside ? (
               <aside className="mt-8 min-w-0 lg:col-span-5 lg:mt-0 lg:sticky lg:top-6">

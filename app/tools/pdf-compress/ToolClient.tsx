@@ -13,15 +13,16 @@ import {
 import {
   calcSavingsPercent,
   compressPDF,
+  downloadBlob,
   formatFileSize,
 } from "@/lib/pdf-api";
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
 const PRESETS = {
-  low: { label: "Low", desc: "Smaller size", quality: 80 },
-  medium: { label: "Medium", desc: "Balanced", quality: 50 },
-  high: { label: "High", desc: "Best quality", quality: 25 },
+  light: { label: "Light", desc: "Best quality", quality: 25 },
+  recommended: { label: "Recommended", desc: "Balanced", quality: 50 },
+  strong: { label: "Strong", desc: "Smaller size", quality: 80 },
 } as const;
 
 type PresetKey = keyof typeof PRESETS;
@@ -37,7 +38,7 @@ const howItWorksSteps = [
     step: "02",
     icon: SlidersHorizontal,
     title: "Choose Compression",
-    description: "Pick Low, Medium, or High quality",
+    description: "Pick Light, Recommended, or Strong",
   },
   {
     step: "03",
@@ -54,13 +55,17 @@ function isPdfFile(file: File) {
 export default function PdfCompressPage() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [preset, setPreset] = useState<PresetKey>("medium");
+  const [preset, setPreset] = useState<PresetKey>("recommended");
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [result, setResult] = useState<{
     originalSize: number;
     compressedSize: number;
+    alreadyOptimized: boolean;
+    presetLabel: string;
+    blob: Blob;
+    downloadName: string;
   } | null>(null);
 
   const handleFile = useCallback((selected: File) => {
@@ -97,10 +102,17 @@ export default function PdfCompressPage() {
       setResult(stats);
     } catch (err) {
       console.error("PDF compression failed:", err);
-      setError("Compression failed. Please try again.");
+      setError(
+        err instanceof Error ? err.message : "Compression failed. Please try again."
+      );
     } finally {
       setIsProcessing(false);
     }
+  };
+
+  const handleDownloadAnyway = () => {
+    if (!result) return;
+    downloadBlob(result.blob, result.downloadName, "pdf-compress");
   };
 
   const savingsPercent = result
@@ -235,47 +247,71 @@ export default function PdfCompressPage() {
 
               {result && (
                 <div className="space-y-4">
-                  <div className="rounded-xl border border-tool-convert/30 bg-tool-convert/5 p-4">
-                    <p className="text-center text-sm font-medium text-tool-convert">
-                      ✅ Compression complete!
-                    </p>
-                    <div className="mt-3 space-y-1 text-center text-sm text-content-secondary">
-                      <p>
-                        Original:{" "}
-                        <span className="font-medium text-content-primary">
-                          {formatFileSize(result.originalSize)}
-                        </span>
+                  {result.alreadyOptimized ? (
+                    <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
+                      <p className="text-center text-sm font-medium text-amber-700">
+                        Already well optimized
                       </p>
-                      <p>
-                        Compressed:{" "}
-                        <span className="font-medium text-content-primary">
-                          {formatFileSize(result.compressedSize)}
-                        </span>
+                      <p className="mt-3 text-center text-sm leading-relaxed text-content-secondary">
+                        Your PDF is already well optimized — compressing further
+                        would reduce quality without saving space.
                       </p>
-                      <p>
-                        You saved:{" "}
-                        <span className="font-medium text-tool-convert">
-                          {savingsPercent}%
-                        </span>
-                      </p>
+                      <button
+                        type="button"
+                        onClick={handleDownloadAnyway}
+                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-tool-pdf bg-surface-card px-4 py-3 text-sm font-semibold text-tool-pdf transition-colors hover:bg-tool-pdf/5"
+                      >
+                        <Download className="h-4 w-4" />
+                        Download anyway
+                      </button>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="rounded-xl border border-tool-convert/30 bg-tool-convert/5 p-4">
+                      <p className="text-center text-sm font-medium text-tool-convert">
+                        ✅ Compression complete!
+                      </p>
+                      <p className="mt-2 text-center text-sm text-content-secondary">
+                        Compressed with {result.presetLabel} settings
+                      </p>
+                      <div className="mt-3 space-y-1 text-center text-sm text-content-secondary">
+                        <p>
+                          Original:{" "}
+                          <span className="font-medium text-content-primary">
+                            {formatFileSize(result.originalSize)}
+                          </span>
+                        </p>
+                        <p>
+                          Compressed:{" "}
+                          <span className="font-medium text-content-primary">
+                            {formatFileSize(result.compressedSize)}
+                          </span>
+                        </p>
+                        <p>
+                          You saved:{" "}
+                          <span className="font-medium text-tool-convert">
+                            {savingsPercent}%
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+                  )}
 
-                  {savingsPercent > 85 && preset === "low" && (
+                  {!result.alreadyOptimized &&
+                    savingsPercent > 85 &&
+                    result.presetLabel === "Strong" && (
                     <div className="rounded-xl border border-brand-blue/30 bg-brand-blue/5 px-4 py-3 text-sm leading-relaxed text-content-secondary">
                       <p className="font-medium text-brand-blue">
-                        💡 This is a scanned document.
+                        💡 Strong compression applied.
                       </p>
                       <p className="mt-2">
-                        Scanned PDFs compress more aggressively than text PDFs.
-                        The compressed file is readable but may have reduced
-                        image quality. For official use, we recommend 10–30%
-                        compression setting.
+                        Image-heavy PDFs compress more aggressively. Please open
+                        the downloaded file to check readability.
                       </p>
                     </div>
                   )}
 
-                  {result.compressedSize < 100 * 1024 && (
+                  {!result.alreadyOptimized &&
+                    result.compressedSize < 100 * 1024 && (
                     <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm leading-relaxed text-content-secondary">
                       <p className="font-medium text-amber-400">
                         ⚠️ High compression applied.
@@ -284,12 +320,6 @@ export default function PdfCompressPage() {
                         Please open the downloaded file to verify readability
                         before using for official submissions.
                       </p>
-                    </div>
-                  )}
-
-                  {savingsPercent >= 20 && savingsPercent <= 60 && (
-                    <div className="rounded-xl border border-tool-convert/30 bg-tool-convert/5 px-4 py-3 text-center text-sm text-tool-convert">
-                      ✅ Good compression achieved while maintaining quality.
                     </div>
                   )}
                 </div>
