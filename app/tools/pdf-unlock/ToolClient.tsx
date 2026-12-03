@@ -88,11 +88,9 @@ export default function PdfUnlockPage() {
       await unlockPDF(file, password);
       setSuccess(true);
     } catch (err) {
-      if (err instanceof Error && err.message === "Incorrect password") {
-        setError("❌ Wrong password. Please try again.");
-      } else {
-        setError("Unlock failed. Please try again.");
-      }
+      setError(
+        err instanceof Error ? err.message : "Unlock failed. Please try again."
+      );
     } finally {
       setIsProcessing(false);
     }

@@ -19,9 +19,9 @@ import {
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
 const PRESETS = {
-  low: { label: "Low", desc: "Smaller size", quality: 80 },
-  medium: { label: "Medium", desc: "Balanced", quality: 50 },
-  high: { label: "High", desc: "Best quality", quality: 25 },
+  light: { label: "Light", desc: "Best quality", quality: 25 },
+  recommended: { label: "Recommended", desc: "Balanced", quality: 50 },
+  strong: { label: "Strong", desc: "Smaller size", quality: 80 },
 } as const;
 
 type PresetKey = keyof typeof PRESETS;
@@ -37,7 +37,7 @@ const howItWorksSteps = [
     step: "02",
     icon: SlidersHorizontal,
     title: "Choose Compression",
-    description: "Pick Low, Medium, or High quality",
+    description: "Pick Light, Recommended, or Strong",
   },
   {
     step: "03",
@@ -54,13 +54,14 @@ function isPdfFile(file: File) {
 export default function PdfCompressPage() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [preset, setPreset] = useState<PresetKey>("medium");
+  const [preset, setPreset] = useState<PresetKey>("recommended");
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [result, setResult] = useState<{
     originalSize: number;
     compressedSize: number;
+    alreadyOptimized: boolean;
   } | null>(null);
 
   const handleFile = useCallback((selected: File) => {
@@ -97,7 +98,9 @@ export default function PdfCompressPage() {
       setResult(stats);
     } catch (err) {
       console.error("PDF compression failed:", err);
-      setError("Compression failed. Please try again.");
+      setError(
+        err instanceof Error ? err.message : "Compression failed. Please try again."
+      );
     } finally {
       setIsProcessing(false);
     }
@@ -237,7 +240,9 @@ export default function PdfCompressPage() {
                 <div className="space-y-4">
                   <div className="rounded-xl border border-tool-convert/30 bg-tool-convert/5 p-4">
                     <p className="text-center text-sm font-medium text-tool-convert">
-                      ✅ Compression complete!
+                      {result.alreadyOptimized
+                        ? "✅ Already optimized"
+                        : "✅ Compression complete!"}
                     </p>
                     <div className="mt-3 space-y-1 text-center text-sm text-content-secondary">
                       <p>
@@ -247,21 +252,31 @@ export default function PdfCompressPage() {
                         </span>
                       </p>
                       <p>
-                        Compressed:{" "}
+                        {result.alreadyOptimized ? "Output" : "Compressed"}:{" "}
                         <span className="font-medium text-content-primary">
                           {formatFileSize(result.compressedSize)}
                         </span>
                       </p>
-                      <p>
-                        You saved:{" "}
-                        <span className="font-medium text-tool-convert">
-                          {savingsPercent}%
-                        </span>
-                      </p>
+                      {!result.alreadyOptimized && (
+                        <p>
+                          You saved:{" "}
+                          <span className="font-medium text-tool-convert">
+                            {savingsPercent}%
+                          </span>
+                        </p>
+                      )}
                     </div>
+                    {result.alreadyOptimized && (
+                      <p className="mt-3 text-center text-sm text-content-secondary">
+                        This PDF is already as small as Ghostscript can make it
+                        at this setting. We returned your original file.
+                      </p>
+                    )}
                   </div>
 
-                  {savingsPercent > 85 && preset === "low" && (
+                  {!result.alreadyOptimized &&
+                    savingsPercent > 85 &&
+                    preset === "strong" && (
                     <div className="rounded-xl border border-brand-blue/30 bg-brand-blue/5 px-4 py-3 text-sm leading-relaxed text-content-secondary">
                       <p className="font-medium text-brand-blue">
                         💡 This is a scanned document.
@@ -269,13 +284,14 @@ export default function PdfCompressPage() {
                       <p className="mt-2">
                         Scanned PDFs compress more aggressively than text PDFs.
                         The compressed file is readable but may have reduced
-                        image quality. For official use, we recommend 10–30%
-                        compression setting.
+                        image quality. For official use, try Light or
+                        Recommended.
                       </p>
                     </div>
                   )}
 
-                  {result.compressedSize < 100 * 1024 && (
+                  {!result.alreadyOptimized &&
+                    result.compressedSize < 100 * 1024 && (
                     <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm leading-relaxed text-content-secondary">
                       <p className="font-medium text-amber-400">
                         ⚠️ High compression applied.
@@ -287,7 +303,9 @@ export default function PdfCompressPage() {
                     </div>
                   )}
 
-                  {savingsPercent >= 20 && savingsPercent <= 60 && (
+                  {!result.alreadyOptimized &&
+                    savingsPercent >= 20 &&
+                    savingsPercent <= 60 && (
                     <div className="rounded-xl border border-tool-convert/30 bg-tool-convert/5 px-4 py-3 text-center text-sm text-tool-convert">
                       ✅ Good compression achieved while maintaining quality.
                     </div>

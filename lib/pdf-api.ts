@@ -15,6 +15,71 @@ function getPdfApiBaseUrl(): string {
   return baseUrl.replace(/\/$/, "");
 }
 
+/** Replace a trailing .pdf (any case), or append if the name has no .pdf ending. */
+export function replacePdfExtension(name: string, replacement: string): string {
+  if (/\.pdf$/i.test(name)) {
+    return name.replace(/\.pdf$/i, replacement);
+  }
+  return `${name}${replacement}`;
+}
+
+function looksLikeTraceback(detail: string): boolean {
+  return (
+    /traceback \(most recent call last\)/i.test(detail) ||
+    /\n\s*File "/.test(detail) ||
+    detail.includes("| Traceback") ||
+    detail.length > 400
+  );
+}
+
+/** Map API failures to short, user-facing copy. Never surface tracebacks. */
+export async function friendlyPdfApiError(
+  response: Response,
+  fallback: string
+): Promise<string> {
+  let detail = "";
+  try {
+    const error = await response.json();
+    if (typeof error.detail === "string") {
+      detail = error.detail;
+    } else if (Array.isArray(error.detail)) {
+      detail = error.detail
+        .map((d: { msg?: string }) => d.msg)
+        .filter(Boolean)
+        .join("; ");
+    }
+  } catch {
+    // ignore JSON parse errors
+  }
+
+  if (detail && looksLikeTraceback(detail)) {
+    detail = "";
+  }
+
+  if (response.status === 413) {
+    return "This file is too large. Try a smaller PDF.";
+  }
+
+  if (response.status === 400) {
+    if (/password-protected/i.test(detail)) {
+      return detail;
+    }
+    if (/incorrect password/i.test(detail)) {
+      return "Incorrect password. Please try again.";
+    }
+    if (/only pdf|not a pdf|doesn't look like a pdf|accepted/i.test(detail)) {
+      return "This file doesn't look like a PDF. Please upload a .pdf file.";
+    }
+    if (detail) return detail;
+  }
+
+  if (response.status >= 500) {
+    return "Something went wrong on our server. Please try again in a moment.";
+  }
+
+  return detail || fallback;
+}
+
 export function downloadBlob(
   blob: Blob,
   filename: string,
@@ -25,7 +90,8 @@ export function downloadBlob(
   anchor.href = url;
   anchor.download = filename;
   anchor.click();
-  URL.revokeObjectURL(url);
+  // Delay revoke so the browser can finish starting the download
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
   if (toolSlug) {
     trackToolDownload(toolSlug);
   }
@@ -44,12 +110,14 @@ export async function convertToWord(file: File): Promise<void> {
     });
 
     if (!response.ok) {
-      throw new Error("Conversion failed");
+      throw new Error(
+        await friendlyPdfApiError(response, "Conversion failed. Please try again.")
+      );
     }
 
     const blob = await response.blob();
     trackToolSuccess(toolSlug);
-    downloadBlob(blob, file.name.replace(".pdf", ".docx"), toolSlug);
+    downloadBlob(blob, replacePdfExtension(file.name, ".docx"), toolSlug);
   } catch (error) {
     trackToolError(toolSlug);
     throw error;
@@ -71,12 +139,14 @@ export async function convertToJPG(file: File, allPages: boolean): Promise<void>
     });
 
     if (!response.ok) {
-      throw new Error("Conversion failed");
+      throw new Error(
+        await friendlyPdfApiError(response, "Conversion failed. Please try again.")
+      );
     }
 
     const blob = await response.blob();
     trackToolSuccess(toolSlug);
-    downloadBlob(blob, file.name.replace(".pdf", "_pages.zip"), toolSlug);
+    downloadBlob(blob, replacePdfExtension(file.name, "_pages.zip"), toolSlug);
   } catch (error) {
     trackToolError(toolSlug);
     throw error;
@@ -96,17 +166,19 @@ export async function unlockPDF(file: File, password: string): Promise<void> {
       body: formData,
     });
 
-    if (response.status === 400) {
-      throw new Error("Incorrect password");
-    }
-
     if (!response.ok) {
-      throw new Error("Unlock failed");
+      throw new Error(
+        await friendlyPdfApiError(response, "Unlock failed. Please try again.")
+      );
     }
 
     const blob = await response.blob();
     trackToolSuccess(toolSlug);
-    downloadBlob(blob, file.name.replace(".pdf", "_unlocked.pdf"), toolSlug);
+    downloadBlob(
+      blob,
+      replacePdfExtension(file.name, "_unlocked.pdf"),
+      toolSlug
+    );
   } catch (error) {
     trackToolError(toolSlug);
     throw error;
@@ -116,7 +188,11 @@ export async function unlockPDF(file: File, password: string): Promise<void> {
 export async function compressPDF(
   file: File,
   quality: number
-): Promise<{ originalSize: number; compressedSize: number }> {
+): Promise<{
+  originalSize: number;
+  compressedSize: number;
+  alreadyOptimized: boolean;
+}> {
   const toolSlug = "pdf-compress";
   trackToolStart(toolSlug);
   try {
@@ -130,22 +206,9 @@ export async function compressPDF(
     });
 
     if (!response.ok) {
-      let detail = "Compression failed";
-      try {
-        const error = await response.json();
-        if (Array.isArray(error.detail)) {
-          detail =
-            error.detail
-              .map((d: { msg?: string }) => d.msg)
-              .filter(Boolean)
-              .join("; ") || detail;
-        } else if (typeof error.detail === "string") {
-          detail = error.detail;
-        }
-      } catch {
-        // ignore JSON parse errors
-      }
-      throw new Error(`${detail} (HTTP ${response.status})`);
+      throw new Error(
+        await friendlyPdfApiError(response, "Compression failed. Please try again.")
+      );
     }
 
     const originalSize = parseInt(
@@ -156,12 +219,18 @@ export async function compressPDF(
       response.headers.get("X-Compressed-Size") || "0",
       10
     );
+    const alreadyOptimized =
+      response.headers.get("X-Already-Optimized") === "1";
 
     const blob = await response.blob();
     trackToolSuccess(toolSlug);
-    downloadBlob(blob, file.name.replace(".pdf", "_compressed.pdf"), toolSlug);
+    downloadBlob(
+      blob,
+      replacePdfExtension(file.name, "_compressed.pdf"),
+      toolSlug
+    );
 
-    return { originalSize, compressedSize };
+    return { originalSize, compressedSize, alreadyOptimized };
   } catch (error) {
     trackToolError(toolSlug);
     throw error;
@@ -178,16 +247,12 @@ export async function removeBackground(file: File): Promise<Blob> {
   });
 
   if (!response.ok) {
-    let message = "Background removal failed — try a different image";
-    try {
-      const error = await response.json();
-      if (typeof error.detail === "string") {
-        message = error.detail;
-      }
-    } catch {
-      // ignore JSON parse errors
-    }
-    throw new Error(message);
+    throw new Error(
+      await friendlyPdfApiError(
+        response,
+        "Background removal failed — try a different image"
+      )
+    );
   }
 
   return response.blob();

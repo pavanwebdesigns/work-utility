@@ -79,8 +79,10 @@ export default function PdfToWordPage() {
     try {
       await convertToWord(file);
       setSuccess(true);
-    } catch {
-      setError("Conversion failed. Please try again.");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Conversion failed. Please try again."
+      );
     } finally {
       setIsProcessing(false);
     }

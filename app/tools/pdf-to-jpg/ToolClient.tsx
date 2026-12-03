@@ -80,8 +80,10 @@ export default function PdfToJpgPage() {
     try {
       await convertToJPG(file, allPages);
       setSuccess(true);
-    } catch {
-      setError("Conversion failed. Please try again.");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Conversion failed. Please try again."
+      );
     } finally {
       setIsProcessing(false);
     }
