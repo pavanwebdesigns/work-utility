@@ -967,7 +967,7 @@ export const blogPosts: BlogPost[] = [
     readTime: "5 min read",
     author: "Pavan Kumar",
     lastUpdated: "June 2026",
-    cta: { toolName: "Leap Year Checker", toolHref: "/tools/leap-year-checker" },
+    cta: { toolName: "Age Calculator", toolHref: "/tools/age-calculator" },
   },
   {
     slug: "us-paycheck-calculator-guide",
