@@ -152,7 +152,7 @@ export default function USPaycheckCalculatorGuideContent() {
         estimate quarterly payments with the{" "}
         <Link href="/tools/self-employment-tax">Self-Employment Tax Calculator</Link>.
         Guide:{" "}
-        <Link href="/blog/w2-vs-1099-tax-comparison-guide">
+        <Link href="/tools/w2-vs-1099-calculator">
           W-2 vs 1099 tax comparison
         </Link>
         .

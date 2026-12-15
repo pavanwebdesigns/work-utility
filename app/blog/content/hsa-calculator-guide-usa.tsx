@@ -47,7 +47,7 @@ export default function HsaCalculatorGuideUsaContent() {
           401k vs Roth IRA guide
         </Link>{" "}
         and{" "}
-        <Link href="/blog/w2-vs-1099-tax-comparison-guide">
+        <Link href="/tools/w2-vs-1099-calculator">
           W-2 vs 1099 tax comparison
         </Link>
         .

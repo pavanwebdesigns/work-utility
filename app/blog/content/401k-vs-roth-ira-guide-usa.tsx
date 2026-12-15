@@ -127,7 +127,7 @@ export default function FourOhOneKVsRothIraGuideUsaContent() {
         Related:{" "}
         <Link href="/tools/w2-vs-1099-calculator">Self-Employment Tax Calculator</Link>{" "}
         for freelancers, and{" "}
-        <Link href="/blog/w2-vs-1099-tax-comparison-guide">
+        <Link href="/tools/w2-vs-1099-calculator">
           W2 vs 1099 tax comparison
         </Link>
         .

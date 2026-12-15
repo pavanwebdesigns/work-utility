@@ -79,7 +79,6 @@ export const CORE_POSTS = new Set<string>([
   "how-to-start-sip-india-beginners-guide",
   "qr-code-for-small-business-india",
   "401k-vs-roth-ira-guide-usa",
-  "w2-vs-1099-tax-comparison-guide",
 ]);
 
 export const CORE_PAGES = new Set<string>([
