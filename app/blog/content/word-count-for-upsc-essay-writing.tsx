@@ -135,7 +135,7 @@ export default function WordCountForUpscEssayWritingContent() {
       <h2>Related Reading</h2>
       <ul>
         <li>
-          <Link href="/blog/word-counter-online-guide">
+          <Link href="/tools/word-counter">
             Word Counter Online Guide — count words, reading time, and platform limits
           </Link>
         </li>

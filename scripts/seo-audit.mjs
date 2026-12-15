@@ -7,9 +7,55 @@
  *   - blog posts: ≥ 800 visible words
  *   - exactly one <h1>
  *   - unique title and unique description
+ * Index-health:
+ *   - no links from sitemap pages to noindex /tools or /blog
+ *     (excluding footer and /tools "More utilities")
  */
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
 const ORIGIN = process.env.SEO_AUDIT_ORIGIN ?? "http://localhost:3000";
 const SITE = "https://workutilities.com";
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+
+function parseStringSet(source, exportName) {
+  const marker = `export const ${exportName}`;
+  const start = source.indexOf(marker);
+  if (start < 0) throw new Error(`Missing ${exportName} in index-policy.ts`);
+  const from = source.indexOf("[", start);
+  const to = source.indexOf("]);", from);
+  const block = source.slice(from, to);
+  return new Set([...block.matchAll(/"([^"]+)"/g)].map((m) => m[1]));
+}
+
+const indexPolicySource = readFileSync(
+  join(SCRIPT_DIR, "../lib/index-policy.ts"),
+  "utf8",
+);
+const CORE_TOOLS = parseStringSet(indexPolicySource, "CORE_TOOLS");
+const CORE_POSTS = parseStringSet(indexPolicySource, "CORE_POSTS");
+const CORE_PAGES = parseStringSet(indexPolicySource, "CORE_PAGES");
+
+function normalizePath(pathname) {
+  let path = pathname || "/";
+  if (path.length > 1 && path.endsWith("/")) path = path.slice(0, -1);
+  return path;
+}
+
+function isIndexablePath(pathname) {
+  const path = normalizePath(pathname);
+  if (CORE_PAGES.has(path)) return true;
+  if (path.startsWith("/tools/")) {
+    const slug = path.slice("/tools/".length);
+    return slug.length > 0 && !slug.includes("/") && CORE_TOOLS.has(slug);
+  }
+  if (path.startsWith("/blog/")) {
+    const slug = path.slice("/blog/".length);
+    return slug.length > 0 && !slug.includes("/") && CORE_POSTS.has(slug);
+  }
+  return false;
+}
 
 function decode(value) {
   return value
@@ -51,6 +97,57 @@ function minWordsFor(pathname) {
   if (pathname.startsWith("/blog/") && pathname !== "/blog/") return 800;
   if (pathname.startsWith("/tools/") && pathname !== "/tools/") return 400;
   return 300;
+}
+
+/**
+ * Strip site chrome before auditing body links:
+ * footer (allowed non-core), header/nav mega-menu (tool directory),
+ * and /tools "More utilities".
+ */
+function htmlForLinkAudit(html, pathname) {
+  let cleaned = html
+    .replace(/<footer\b[\s\S]*?<\/footer>/gi, " ")
+    .replace(/<header\b[\s\S]*?<\/header>/gi, " ");
+  if (pathname === "/tools" || pathname === "/tools/") {
+    cleaned = cleaned.replace(
+      /<section\b[^>]*(?:id=["']more["']|data-section-id=["']more["'])[^>]*>[\s\S]*?<\/section>/gi,
+      " ",
+    );
+  }
+  return cleaned;
+}
+
+function nonIndexableInternalLinks(html, pathname) {
+  const cleaned = htmlForLinkAudit(html, pathname);
+  const bad = new Set();
+  for (const match of cleaned.matchAll(/\bhref=["']([^"']+)["']/gi)) {
+    const href = decode(match[1]).trim();
+    if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) {
+      continue;
+    }
+    let pathOnly;
+    try {
+      if (href.startsWith("http://") || href.startsWith("https://")) {
+        const url = new URL(href);
+        if (url.hostname !== "workutilities.com" && url.hostname !== "www.workutilities.com") {
+          continue;
+        }
+        pathOnly = url.pathname;
+      } else if (href.startsWith("/")) {
+        pathOnly = href.split("?")[0].split("#")[0];
+      } else {
+        continue;
+      }
+    } catch {
+      continue;
+    }
+    if (!pathOnly.startsWith("/tools/") && !pathOnly.startsWith("/blog/")) continue;
+    if (pathOnly === "/tools" || pathOnly === "/blog") continue;
+    if (!isIndexablePath(pathOnly)) {
+      bad.add(normalizePath(pathOnly));
+    }
+  }
+  return [...bad];
 }
 
 async function mapPool(items, limit, worker) {
@@ -169,6 +266,11 @@ await mapPool(urls, 8, async (url) => {
     const seen = descriptions.get(description) ?? [];
     seen.push(url);
     descriptions.set(description, seen);
+  }
+
+  const badLinks = nonIndexableInternalLinks(html, pathname);
+  for (const target of badLinks) {
+    errors.push(`${url}: links to non-indexable ${SITE}${target}`);
   }
 });
 

@@ -45,7 +45,7 @@ export default function OldVsNewTaxRegimeComparison2026Content() {
           Old vs New Tax Regime Comparison
         </Link>{" "}
         to see both side by side, and explore our{" "}
-        <Link href="/blog/complete-salary-tax-guide-india">
+        <Link href="/blog/how-to-calculate-in-hand-salary-from-ctc">
           Complete Salary &amp; Tax Guide for Indian Employees
         </Link>
         .
@@ -120,7 +120,7 @@ export default function OldVsNewTaxRegimeComparison2026Content() {
         entire tax liability. For a ₹12.75L gross salary employee with no other
         income, that means <strong>zero tax</strong>. Freelancers with side
         income should use the{" "}
-        <Link href="/tools/freelancer-tax-calculator">
+        <Link href="/tools/income-tax-calculator">
           Section 44ADA Calculator
         </Link>{" "}
         instead.
@@ -155,12 +155,12 @@ export default function OldVsNewTaxRegimeComparison2026Content() {
       <h2>Related Reading</h2>
       <ul>
         <li>
-          <Link href="/blog/complete-salary-tax-guide-india">
+          <Link href="/blog/how-to-calculate-in-hand-salary-from-ctc">
             Complete Salary &amp; Tax Guide for Indian Employees
           </Link>
         </li>
         <li>
-          <Link href="/blog/how-to-save-income-tax-india-legally">
+          <Link href="/blog/old-vs-new-tax-regime-comparison-2026">
             How to Save Income Tax Legally in India
           </Link>
         </li>

@@ -63,6 +63,7 @@ Add a line whenever we decide something. Newest first.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-15 | Indexable pages only link related tools/guides to core URLs (`lib/indexable-links.ts` remaps + RelatedTools/ToolSeoContent filters). `seo:audit` reports body links to noindex /tools or /blog (footer, header, More utilities excluded). | Core-cut pages were still leaking PageRank to noindex neighbors. |
 | 2026-12-03 | PDF→Word always keeps pdf2docx when it succeeds; optional `mode=layout\|text`; scanned PDFs flagged (`X-Scanned-Pdf`). Compress escalates presets for ≥10% savings; `X-Compress-Preset-Used`; no auto-download when already optimized. | Overlap heuristic forced plain-text DOCX; Light often did nothing on scans. |
 | 2026-12-03 | PDF compress uses Ghostscript (`/printer` `/ebook` `/screen`); never return larger than input (`X-Already-Optimized`); accept `.PDF` by magic/%PDF; encrypted → unlock message; no tracebacks in HTTP errors; RFC 5987 `filename*`. | Raster compress made text unselectable and often enlarged files; preview/case bugs. |
 | 2026-12-03 | GA4 tool events: `tool_start`, `tool_success`, `download`, `tool_error` with `tool_slug` via `sendGAEvent` (`lib/tool-analytics.ts`). Mark **`tool_success`** and **`download`** as key events in GA4 Admin. | Report 2026-12-03 — need real usage signal beyond pageviews (Word Compress is the only steady tool today). |
@@ -94,6 +95,8 @@ Add a line whenever we decide something. Newest first.
 - [x] Word-counter CTR copy · [x] PDF-unlock CTR + password formats · [x] GA4 tool events (`tool_success` + `download` → mark as key events in GA4)
 
 **PDF fix:** `pdf-fix-1` (GS compress) · `pdf-fix-2` — pdf2docx always, layout/text mode, compress escalation + already-optimized UX
+
+**Index health (in progress):** branch `index-health-1` — core-only internal links, W2 guide→calculator, Methodology blocks
 
 **Phase 1:** `PHASE-1-SEO-SPEC.md`
 - [x] A1–A8 · A9/A10 replaced by Core Cut · [ ] C quick wins · [ ] D small bugs

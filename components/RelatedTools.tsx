@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { ALL_TOOLS, TOOL_ICONS } from "@/lib/tools-data";
-import { CORE_POSTS, CORE_TOOLS } from "@/lib/index-policy";
+import { CORE_TOOLS } from "@/lib/index-policy";
+import {
+  resolveIndexableBlogGuide,
+  resolveIndexableRelatedToolSlugs,
+} from "@/lib/indexable-links";
 import {
   getRelatedToolsCategoryLabel,
   getSameCategoryRelatedTools,
@@ -15,35 +19,30 @@ type RelatedToolsProps = {
   slugs?: readonly string[];
 };
 
-function preferCoreTools(
-  tools: (typeof ALL_TOOLS)[number][],
-): (typeof ALL_TOOLS)[number][] {
-  const core = tools.filter((tool) => CORE_TOOLS.has(tool.slug));
-  const rest = tools.filter((tool) => !CORE_TOOLS.has(tool.slug));
-  return [...core, ...rest];
-}
-
 export function RelatedTools({
   currentSlug,
   layout = "grid",
   guide = null,
   slugs,
 }: RelatedToolsProps) {
-  const relatedTools = preferCoreTools(
-    slugs
-      ? slugs.flatMap((slug) => {
+  const indexableCurrent = CORE_TOOLS.has(currentSlug);
+  const resolvedSlugs = slugs
+    ? resolveIndexableRelatedToolSlugs(currentSlug, slugs)
+    : undefined;
+  const relatedTools = (
+    resolvedSlugs
+      ? resolvedSlugs.flatMap((slug) => {
           const tool = ALL_TOOLS.find((entry) => entry.slug === slug);
           return tool ? [tool] : [];
         })
-      : getSameCategoryRelatedTools(currentSlug, 8),
-  ).slice(0, 4);
+      : getSameCategoryRelatedTools(currentSlug, 8)
+  )
+    .filter((tool) => (indexableCurrent ? CORE_TOOLS.has(tool.slug) : true))
+    .slice(0, 4);
   const categoryLabel = slugs ? null : getRelatedToolsCategoryLabel(currentSlug);
-  const preferredGuide = (() => {
-    if (!guide) return null;
-    if (!guide.href.startsWith("/blog/")) return guide;
-    const slug = guide.href.slice("/blog/".length);
-    return CORE_POSTS.has(slug) ? guide : null;
-  })();
+  const preferredGuide = indexableCurrent
+    ? resolveIndexableBlogGuide(guide)
+    : guide;
 
   if (relatedTools.length === 0 && !preferredGuide) {
     return null;

@@ -42,7 +42,7 @@ export default function W2Vs1099TaxComparisonGuideContent() {
         FICA, how taxes are withheld, and what benefits you lose or gain. Use our free{" "}
         <Link href="/tools/w2-vs-1099-calculator">W-2 vs 1099 Tax Calculator</Link> to
         find your break-even 1099 rate, and the{" "}
-        <Link href="/tools/self-employment-tax">Self-Employment Tax Calculator</Link>{" "}
+        <Link href="/tools/w2-vs-1099-calculator">Self-Employment Tax Calculator</Link>{" "}
         for quarterly payment amounts.
       </p>
 
@@ -64,7 +64,7 @@ export default function W2Vs1099TaxComparisonGuideContent() {
         comp, and unemployment insurance are typically included in W-2 compensation. When
         you go 1099, you pay for health coverage yourself and lose PTO cash value. Our
         calculator factors these into the minimum 1099 rate. See also the{" "}
-        <Link href="/blog/us-paycheck-calculator-guide">US paycheck calculator guide</Link>{" "}
+        <Link href="/tools/paycheck-calculator">US paycheck calculator guide</Link>{" "}
         and{" "}
         <Link href="/tools/paycheck-calculator">Paycheck Calculator</Link>.
       </p>
@@ -98,7 +98,7 @@ export default function W2Vs1099TaxComparisonGuideContent() {
         Unlike W-2 withholding, 1099 workers must pay estimated taxes quarterly. Missing
         payments can trigger IRS penalties even if you&apos;re owed a refund at filing. Use
         the{" "}
-        <Link href="/tools/self-employment-tax">Self-Employment Tax Calculator</Link>{" "}
+        <Link href="/tools/w2-vs-1099-calculator">Self-Employment Tax Calculator</Link>{" "}
         for due dates and amounts.
       </p>
 
@@ -127,7 +127,7 @@ export default function W2Vs1099TaxComparisonGuideContent() {
       <p>
         W-2 employees should also model retirement savings with the{" "}
         <Link href="/tools/401k-calculator">401k Calculator</Link> — guide:{" "}
-        <Link href="/blog/401k-calculator-guide-usa">401k calculator guide</Link>.
+        <Link href="/blog/401k-vs-roth-ira-guide-usa">401k calculator guide</Link>.
       </p>
 
       <hr />
