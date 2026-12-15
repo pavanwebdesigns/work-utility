@@ -86,6 +86,11 @@ export function getSameCategoryRelatedTools(
     related.push(categoryTools[(currentIndex + offset) % categoryTools.length]);
   }
 
+  // Indexable tools only link to other indexable tools.
+  if (CORE_TOOLS.has(currentSlug)) {
+    return related.filter((tool) => CORE_TOOLS.has(tool.slug)).slice(0, limit);
+  }
+
   // Prefer core tools, then fill with the rest up to the limit.
   const core = related.filter((tool) => CORE_TOOLS.has(tool.slug));
   const rest = related.filter((tool) => !CORE_TOOLS.has(tool.slug));

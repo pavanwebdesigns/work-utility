@@ -7,7 +7,8 @@ import {
   getToolSeoContent,
   type ToolSeoSlug,
 } from "@/lib/tool-seo-content";
-import { CORE_POSTS } from "@/lib/index-policy";
+import { CORE_TOOLS } from "@/lib/index-policy";
+import { resolveIndexableBlogGuide } from "@/lib/indexable-links";
 import { SoftwareApplicationJsonLd } from "@/components/SoftwareApplicationJsonLd";
 
 type ToolSeoContentProps = {
@@ -18,12 +19,9 @@ export const ToolSeoContent = memo(function ToolSeoContent({
   slug,
 }: ToolSeoContentProps) {
   const content = getToolSeoContent(slug);
-  const blogGuide =
-    content.blogGuide &&
-    (!content.blogGuide.href.startsWith("/blog/") ||
-      CORE_POSTS.has(content.blogGuide.href.slice("/blog/".length)))
-      ? content.blogGuide
-      : null;
+  const blogGuide = CORE_TOOLS.has(slug)
+    ? resolveIndexableBlogGuide(content.blogGuide)
+    : content.blogGuide ?? null;
 
   const faqJsonLd = {
     "@context": "https://schema.org",

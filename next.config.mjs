@@ -80,6 +80,11 @@ const nextConfig = {
         destination: "/blog/how-to-resize-photo-for-government-exams",
         permanent: true,
       },
+      {
+        source: "/blog/w2-vs-1099-tax-comparison-guide",
+        destination: "/tools/w2-vs-1099-calculator",
+        permanent: true,
+      },
     ];
   },
   async headers() {

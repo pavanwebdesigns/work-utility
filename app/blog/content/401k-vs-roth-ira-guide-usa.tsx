@@ -44,12 +44,12 @@ export default function FourOhOneKVsRothIraGuideUsaContent() {
       <p>
         The core retirement question is simple: pay taxes now or later? Use our
         free{" "}
-        <Link href="/tools/401k-vs-roth-ira">401k vs Roth IRA Calculator</Link>{" "}
+        <Link href="/tools/401k-calculator">401k vs Roth IRA Calculator</Link>{" "}
         to compare Traditional 401k, Roth 401k, and Roth IRA side by side. Also
         see our{" "}
         <Link href="/tools/401k-calculator">401k Calculator</Link> to project
         balance growth and{" "}
-        <Link href="/blog/401k-calculator-guide-usa">401k calculator guide</Link>
+        <Link href="/blog/401k-vs-roth-ira-guide-usa">401k calculator guide</Link>
         .
       </p>
 
@@ -125,9 +125,9 @@ export default function FourOhOneKVsRothIraGuideUsaContent() {
 
       <p>
         Related:{" "}
-        <Link href="/tools/self-employment-tax">Self-Employment Tax Calculator</Link>{" "}
+        <Link href="/tools/w2-vs-1099-calculator">Self-Employment Tax Calculator</Link>{" "}
         for freelancers, and{" "}
-        <Link href="/blog/w2-vs-1099-tax-comparison-guide">
+        <Link href="/tools/w2-vs-1099-calculator">
           W2 vs 1099 tax comparison
         </Link>
         .
@@ -144,7 +144,7 @@ export default function FourOhOneKVsRothIraGuideUsaContent() {
       ))}
 
       <p>
-        <Link href="/tools/401k-vs-roth-ira">
+        <Link href="/tools/401k-calculator">
           Compare 401k vs Roth IRA Free →
         </Link>
       </p>

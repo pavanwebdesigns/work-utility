@@ -5,7 +5,9 @@ import { FavoriteButton } from "@/components/FavoriteButton";
 import { RelatedTools } from "@/components/RelatedTools";
 import { ToolFeedback } from "@/components/ToolFeedback";
 import { ToolSeoContent } from "@/components/ToolSeoContent";
+import { Methodology } from "@/components/tool-shell/Methodology";
 import { ToolSlugProvider } from "@/components/tool-shell/ToolSlugProvider";
+import { getToolMethodology } from "@/lib/tool-methodology";
 import { getToolGuideLink } from "@/lib/tool-guide-links";
 import {
   getMenuCategoryForSlug,
@@ -168,6 +170,7 @@ export function ToolShell({
             guide={guide}
             slugs={slug in RELATED_TOOLS ? RELATED_TOOLS[slug] : undefined}
           />
+          <Methodology slug={slug} data={getToolMethodology(slug)} />
           <ToolSeoContent slug={slug as ToolSeoSlug} />
           <ToolFeedback toolName={tool.name} />
         </div>

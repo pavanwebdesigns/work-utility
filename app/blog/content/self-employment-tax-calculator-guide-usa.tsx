@@ -124,7 +124,7 @@ export default function SelfEmploymentTaxCalculatorGuideUsaContent() {
       <h2>Related Reading</h2>
       <ul>
         <li>
-          <Link href="/blog/w2-vs-1099-tax-comparison-guide">W-2 vs 1099 Tax Comparison Guide</Link>
+          <Link href="/tools/w2-vs-1099-calculator">W-2 vs 1099 Tax Comparison Guide</Link>
         </li>
         <li>
           <Link href="/blog/us-paycheck-calculator-guide">US Paycheck Calculator Guide</Link>

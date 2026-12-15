@@ -11,8 +11,8 @@ describe("index-policy", () => {
     }
   });
 
-  it("CORE_POSTS has 21 entries and every slug exists in posts.ts", () => {
-    expect(CORE_POSTS.size).toBe(21);
+  it("CORE_POSTS has 20 entries and every slug exists in posts.ts", () => {
+    expect(CORE_POSTS.size).toBe(20);
     const known = new Set(blogPosts.map((post) => post.slug));
     for (const slug of CORE_POSTS) {
       expect(known.has(slug)).toBe(true);

@@ -38,7 +38,7 @@ export default function LeapYearCheckerGuideContent() {
     <article className="prose-custom">
       <p>
         Is 2026 a leap year? What about 1900 or 2000? Use our free{" "}
-        <Link href="/tools/leap-year-checker">Leap Year Checker</Link> to find out instantly, with the exact rule explained.
+        <Link href="/tools/age-calculator">Leap Year Checker</Link> to find out instantly, with the exact rule explained.
       </p>
       <hr />
       <h2>The Leap Year Rule</h2>
@@ -70,10 +70,10 @@ export default function LeapYearCheckerGuideContent() {
       <h2>Related Tools</h2>
       <p>
         For counting days between dates (which automatically handles leap years), see our{" "}
-        <Link href="/blog/days-between-dates-calculator-guide">days between dates calculator guide</Link> and{" "}
-        <Link href="/tools/days-between-dates">Days Between Dates Calculator</Link>.
+        <Link href="/tools/age-calculator">days between dates calculator guide</Link> and{" "}
+        <Link href="/tools/age-calculator">Days Between Dates Calculator</Link>.
         For age eligibility, try our{" "}
-        <Link href="/blog/age-calculator-for-government-forms-india">age calculator for government forms</Link>.
+        <Link href="/tools/age-calculator">age calculator for government forms</Link>.
       </p>
       <hr />
       <h2>Frequently Asked Questions</h2>
@@ -85,7 +85,7 @@ export default function LeapYearCheckerGuideContent() {
         </div>
       ))}
       <hr />
-      <p><Link href="/tools/leap-year-checker">Check a Leap Year Now →</Link></p>
+      <p><Link href="/tools/age-calculator">Check a Leap Year Now →</Link></p>
     </article>
   );
 }

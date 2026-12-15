@@ -967,7 +967,7 @@ export const blogPosts: BlogPost[] = [
     readTime: "5 min read",
     author: "Pavan Kumar",
     lastUpdated: "June 2026",
-    cta: { toolName: "Leap Year Checker", toolHref: "/tools/leap-year-checker" },
+    cta: { toolName: "Age Calculator", toolHref: "/tools/age-calculator" },
   },
   {
     slug: "us-paycheck-calculator-guide",
@@ -1232,17 +1232,6 @@ export const blogPosts: BlogPost[] = [
     author: "Pavan Kumar",
     lastUpdated: "June 2026",
     cta: { toolName: "PPF Calculator", toolHref: "/tools/ppf-calculator" },
-  },
-  {
-    slug: "w2-vs-1099-tax-comparison-guide",
-    title: "W-2 vs 1099 Taxes 2026 — What's the Real Difference?",
-    excerpt:
-      "W-2 employees split FICA taxes with employers. 1099 contractors pay full 15.3% SE tax. See the complete comparison with 2026 tax rates and real numbers.",
-    category: "Finance",
-    readTime: "8 min read",
-    author: "Pavan Kumar",
-    lastUpdated: "June 2026",
-    cta: { toolName: "W-2 vs 1099 Calculator", toolHref: "/tools/w2-vs-1099-calculator" },
   },
   {
     slug: "self-employment-tax-calculator-guide-usa",
@@ -2295,13 +2284,6 @@ export const blogSeoMetadata: Record<
       "Calculate PPF maturity amount, interest, and year-by-year returns at 7.1% rate. Understand 80C benefits, partial withdrawal, loan rules. Free PPF calculator.",
     keywords:
       "PPF calculator India 2026, PPF maturity calculator, PPF interest rate 2026, public provident fund calculator",
-  },
-  "w2-vs-1099-tax-comparison-guide": {
-    title: "W-2 vs 1099 Taxes 2026 — What's the Real Difference?",
-    description:
-      "W-2 employees split FICA taxes with employers. 1099 contractors pay full 15.3% SE tax. See the complete comparison with 2026 tax rates and real numbers.",
-    keywords:
-      "w2 vs 1099 tax calculator, 1099 vs w2 taxes, contractor tax comparison, self employment vs w2",
   },
   "self-employment-tax-calculator-guide-usa": {
     title: "Self-Employment Tax 2026 — How to Calculate & Pay Quarterly",

@@ -147,7 +147,7 @@ export default function HomeLoanEmiGuideIndiaContent() {
         Banks use the <strong>FOIR rule</strong> (Fixed Obligation to Income
         Ratio) — total EMIs should not exceed 40–50% of monthly take-home
         salary. Use our{" "}
-        <Link href="/tools/loan-eligibility">
+        <Link href="/tools/emi-calculator">
           Loan Eligibility Calculator
         </Link>{" "}
         for a personalised estimate.
@@ -178,7 +178,7 @@ export default function HomeLoanEmiGuideIndiaContent() {
       </p>
 
       <p>
-        <Link href="/tools/loan-eligibility">
+        <Link href="/tools/emi-calculator">
           Check your loan eligibility →
         </Link>
       </p>
@@ -316,7 +316,7 @@ export default function HomeLoanEmiGuideIndiaContent() {
           </Link>
         </li>
         <li>
-          <Link href="/blog/loan-eligibility-calculator-guide">
+          <Link href="/blog/home-loan-emi-guide-india">
             Loan Eligibility Calculator — FOIR Explained
           </Link>
         </li>
